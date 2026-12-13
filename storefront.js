@@ -75,7 +75,7 @@ function renderRecently(){
 function addToCart(p,size){
  const key=String(p.id)+"|"+size,found=cart.find(x=>x.key===key);
  if(found)found.qty++;else cart.push({key:key,id:String(p.id),name:p.name,brand:p.brand,price:Number(p.price),qty:1,size:size,image_url:p.image_url||""});
- write(KEY.cart,cart);renderCart();toast("Added to your bag.");
+ write(KEY.cart,cart);renderCart();toast("Added to your bag.");panelOpen("bagPanel");
 }
 function changeQty(key,qty){const item=cart.find(x=>x.key===key);if(!item)return;item.qty=qty;if(qty<=0)cart=cart.filter(x=>x.key!==key);write(KEY.cart,cart);renderCart()}
 function renderCart(){
