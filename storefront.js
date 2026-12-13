@@ -14,7 +14,7 @@ function panelClose(){document.querySelectorAll(".side-panel.open").forEach(x=>x
 async function connect(){
  const c=window.STORE_CONFIG||{};
  if(!c.supabaseUrl||!c.supabaseAnonKey)return;
- try{const m=await import("https://esm.sh/@supabase/supabase-js@2");supabase=m.createClient(c.supabaseUrl,c.supabaseAnonKey);const s=await supabase.auth.getSession();currentUser=s.data.session?.user||null;supabase.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;if(event==="SIGNED_IN"&&currentUser)sendWelcomeEmail(currentUser).catch(err=>console.warn("809 welcome email:",err));renderAccount()});}
+ try{const m=await import("https://esm.sh/@supabase/supabase-js@2");supabase=m.createClient(c.supabaseUrl,c.supabaseAnonKey);const s=await supabase.auth.getSession();currentUser=s.data.session?.user||null;supabase.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;renderAccount()});}
  catch(e){console.error(e);toast("Online services unavailable.")}
 }
 function productPrice(p){return money(p.price)}
@@ -112,51 +112,93 @@ async function sendWelcomeEmail(user){
 }
 function showAuth(mode){
  const signup=mode==="signup";
- $("accountContent").innerHTML='<div class="auth-tabs"><button data-auth="signin" class="'+(mode==="signin"?"active":"")+'">Sign in</button><button data-auth="signup" class="'+(signup?"active":"")+'">Create account</button></div><form id="authForm" class="form-grid">'+(signup?'<label class="full">Full name<input id="authName" maxlength="80" required autocomplete="name" placeholder="Your name"></label>':'')+'<label class="full">Email<input id="authEmail" type="email" required autocomplete="email"></label><label class="full">Password<input id="authPassword" type="password" minlength="8" required autocomplete="'+(signup?"new-password":"current-password")+'"></label><button class="button button-dark full" type="submit">'+(signup?"Create account":"Sign in")+'</button></form><p class="search-hint" id="authMessage"></p>';
+ const identityFields=signup
+  ? "<div class='auth-fields-pair'><label class='auth-field'><span>First name</span><input id='authFirstName' name='given-name' maxlength='50' required autocomplete='given-name' placeholder='Your first name'></label><label class='auth-field'><span>Last name</span><input id='authLastName' name='family-name' maxlength='50' required autocomplete='family-name' placeholder='Your last name'></label></div><label class='auth-field'><span>Phone number</span><input id='authPhone' name='tel' type='tel' inputmode='tel' minlength='7' maxlength='24' pattern='[+0-9(). -]{7,24}' required autocomplete='tel' placeholder='+1 (555) 000-0000'></label>"
+  : "";
+ const passwordFields=signup
+  ? "<div class='auth-fields-pair'><label class='auth-field'><span>Password</span><input id='authPassword' type='password' minlength='8' required autocomplete='new-password' placeholder='At least 8 characters'></label><label class='auth-field'><span>Confirm password</span><input id='authPasswordConfirm' type='password' minlength='8' required autocomplete='new-password' placeholder='Enter it again'></label></div>"
+  : "<label class='auth-field'><span>Password</span><input id='authPassword' type='password' required autocomplete='current-password' placeholder='Your password'></label>";
+ $("accountContent").innerHTML=
+  "<section class='auth-shell'>"+
+   "<div class='auth-intro'><p class='eyebrow'>809 MEMBERSHIP</p><h4>"+(signup?"Create your account.":"Welcome back.")+"</h4><p>"+(signup?"A place to keep your saved pieces, preferences and order updates together.":"Sign in to see your saved pieces and account details.")+"</p></div>"+
+   "<div class='auth-tabs' aria-label='Account options'><button type='button' data-auth='signin' class='"+(mode==="signin"?"active":"")+"'>Sign in</button><button type='button' data-auth='signup' class='"+(signup?"active":"")+"'>Create account</button></div>"+
+   "<form id='authForm' class='auth-form' novalidate>"+
+    identityFields+
+    "<label class='auth-field'><span>Email address</span><input id='authEmail' name='email' type='email' required autocomplete='email' placeholder='you@example.com'></label>"+
+    passwordFields+
+    (signup?"<p class='auth-footnote'>Your details help us keep your account and order updates together. Shipping address can be added when checkout is available.</p>":"")+
+    "<button class='button button-dark auth-submit' id='authSubmit' type='submit'>"+(signup?"Create 809 account":"Sign in to 809")+"</button>"+
+   "</form><p class='auth-message' id='authMessage' role='status' aria-live='polite'></p>"+
+   "<p class='auth-legal'>By creating an account, you agree to use accurate contact details for account-related updates.</p>"+
+  "</section>";
  $("accountContent").querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>showAuth(b.dataset.auth));
  $("authForm").onsubmit=async e=>{
   e.preventDefault();
-  if(!supabase){$("authMessage").textContent="Online registration is not connected yet. The database and email service need to be configured first.";return}
-  const email=$("authEmail").value.trim().toLowerCase(),password=$("authPassword").value;
-  let r;
+  if(!supabase){$("authMessage").textContent="Account services are temporarily unavailable. Please try again later.";return}
+  const email=$("authEmail").value.trim().toLowerCase();
+  const password=$("authPassword").value;
+  const submit=$("authSubmit");
+  const message=$("authMessage");
   if(signup){
-   const fullName=$("authName").value.trim();
-   r=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}});
-   if(r.error){$("authMessage").textContent=r.error.message;return}
-   currentUser=r.data.user||null;
-   if(r.data.session&&currentUser){
-    $("authMessage").textContent="Account created. Preparing your 809 welcome ticket…";
-    try{
-     const welcome=await sendWelcomeEmail(currentUser);
-     $("authMessage").textContent=welcome?.status==="email_sent"?"Welcome to 809. Your 10% OFF ticket has been sent to "+email+".":"Account created. Verify your email; your 809 ticket will arrive after verification.";
-    }catch(err){
-     console.error(err);
-     $("authMessage").textContent="Your account was created, but welcome email delivery is not configured yet. Sign in again after setup.";
+   const firstName=$("authFirstName").value.trim();
+   const lastName=$("authLastName").value.trim();
+   const phone=$("authPhone").value.trim();
+   const confirmPassword=$("authPasswordConfirm").value;
+   if(!firstName||!lastName||!phone){message.textContent="Please complete your name and phone number.";return}
+   if(password!==confirmPassword){message.textContent="The passwords do not match. Please check them and try again.";return}
+   if(password.length<8){message.textContent="Choose a password with at least 8 characters.";return}
+   const fullName=firstName+" "+lastName;
+   submit.disabled=true;submit.textContent="Creating account…";
+   try{
+    const r=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,first_name:firstName,last_name:lastName,phone}}});
+    if(r.error){message.textContent=r.error.message;return}
+    currentUser=r.data.user||null;
+    if(r.data.session&&currentUser){
+     toast("Your 809 account is ready.");
+     await renderAccount();
+    }else{
+     message.textContent="Your account has been created. Check your inbox for the verification email, then return here to sign in. The 10% welcome email will be configured separately.";
     }
-   }else{
-    $("authMessage").textContent="Account created. Check your inbox to verify your email. Once you confirm and sign in, we’ll send your 809 welcome ticket.";
+   }catch(err){
+    console.error("809 signup:",err);
+    if($("authMessage"))$("authMessage").textContent="We could not create the account right now. Please try again.";
+   }finally{
+    if($("authSubmit")){$("authSubmit").disabled=false;$("authSubmit").textContent="Create 809 account";}
    }
   }else{
-   r=await supabase.auth.signInWithPassword({email,password});
-   if(r.error){$("authMessage").textContent=r.error.message;return}
-   currentUser=r.data.user||null;
+   submit.disabled=true;submit.textContent="Signing in…";
    try{
-    const welcome=await sendWelcomeEmail(currentUser);
-    $("authMessage").textContent=welcome?.status==="email_sent"?"Signed in. Your 809 welcome ticket was sent.":"Signed in successfully.";
-   }catch(err){console.error(err);$("authMessage").textContent="Signed in, but welcome email delivery is not configured yet.";}
-   renderAccount();
+    const r=await supabase.auth.signInWithPassword({email,password});
+    if(r.error){message.textContent=r.error.message;return}
+    currentUser=r.data.user||null;
+    toast("Welcome back to 809.");
+    await renderAccount();
+   }catch(err){
+    console.error("809 sign in:",err);
+    if($("authMessage"))$("authMessage").textContent="We could not sign you in right now. Please try again.";
+   }finally{
+    if($("authSubmit")){$("authSubmit").disabled=false;$("authSubmit").textContent="Sign in to 809";}
+   }
   }
  };
 }
 async function renderAccount(){
- if(!supabase){$("accountContent").innerHTML='<div class="empty-panel"><p class="eyebrow">809 ACCOUNT ACCESS</p><h4>Registration is not live yet.</h4><p>809 is not connected to its customer database, so accounts cannot be created and welcome emails cannot be sent yet. No password or email has been collected here.</p><p><b>Still needed:</b> Supabase project URL and public anon key, the database setup, and the deployed welcome-email function with verified Resend sender settings.</p><a class="button button-dark" href="https://github.com/GuilbertH19/reseller-store#activate-account-registration-and-email-sending" target="_blank" rel="noopener">View connection steps ↗</a></div>';return}
+ if(!supabase){$("accountContent").innerHTML="<div class='empty-panel'><h4>Account access is unavailable.</h4><p>Please try again in a moment.</p></div>";return}
  if(!currentUser){showAuth("signin");return}
+ const meta=currentUser.user_metadata||{};
+ const displayName=esc(meta.full_name||currentUser.email||"809 member");
+ const email=esc(currentUser.email||"");
+ const phone=esc(meta.phone||"Not provided");
  const r=await supabase.from("orders").select("order_number,amount,status,tracking_number,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
- const list=r.data||[];
- const couponRes=await supabase.from("welcome_coupons").select("coupon_code,discount_percent,email_sent_at").eq("user_id",currentUser.id).maybeSingle();
- const coupon=couponRes.data;
- const ticket=coupon?'<div class="account-ticket"><span>YOUR 809 WELCOME GIFT</span><strong>'+Number(coupon.discount_percent)+'% OFF</strong><code>'+esc(coupon.coupon_code)+'</code><small>Keep this personal code for checkout when the store opens.</small></div>':'<div class="account-ticket account-ticket-pending"><span>809 WELCOME GIFT</span><strong>10% OFF</strong><small>Confirm your email and sign in to receive your personal ticket.</small></div>';
- $("accountContent").innerHTML='<p class="eyebrow">SIGNED IN</p><h3 style="font:500 22px Space Grotesk">'+esc(currentUser.user_metadata?.full_name||currentUser.email)+'</h3>'+ticket+'<h4 style="font:500 18px Space Grotesk">Your orders</h4>'+(list.length?list.map(o=>'<div class="saved-row"><div><b>'+esc(o.order_number||"Order")+'</b><small>'+esc(o.status||"Processing")+' · '+new Date(o.created_at).toLocaleDateString()+'</small><small>'+esc(o.tracking_number||"Tracking not assigned")+'</small></div><strong>'+money(o.amount)+'</strong></div>').join(""):'<p class="search-hint">No orders yet.</p>')+'<button class="button button-outline" id="signOut">Sign out</button>';
+ const list=r.error?[]:(r.data||[]);
+ const orders=list.length?list.map(o=>"<div class='saved-row'><div><b>"+esc(o.order_number||"Order")+"</b><small>"+esc(o.status||"Processing")+" · "+new Date(o.created_at).toLocaleDateString()+"</small><small>"+esc(o.tracking_number||"Tracking not assigned")+"</small></div><strong>"+money(o.amount)+"</strong></div>").join(""):"<p class='search-hint'>Your order history will appear here when 809 begins processing orders.</p>";
+ $("accountContent").innerHTML=
+  "<section class='account-member'>"+
+   "<div class='account-member-heading'><div><p class='eyebrow'>809 MEMBER ACCOUNT</p><h4>Good to see you, "+displayName+".</h4></div><span class='member-mark'>809</span></div>"+
+   "<div class='account-profile-grid'><div><span>EMAIL ADDRESS</span><b>"+email+"</b></div><div><span>PHONE NUMBER</span><b>"+phone+"</b></div></div>"+
+   "<div class='account-orders'><div class='account-section-heading'><p class='eyebrow'>YOUR ACTIVITY</p><h5>Order history</h5></div>"+orders+"</div>"+
+   "<button class='button button-outline account-signout' id='signOut'>Sign out</button>"+
+  "</section>";
  $("signOut").onclick=async()=>{await supabase.auth.signOut();currentUser=null;renderAccount()};
 }
 async function renderOrders(){
