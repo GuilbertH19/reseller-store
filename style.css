@@ -27,3 +27,50 @@
 
 .account-ticket{margin:20px 0;padding:18px 16px;background:linear-gradient(135deg,#f4df9b,#d0a84e);color:#17130a;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:1px dashed #98752c;outline:1px dashed rgba(255,255,255,.8);outline-offset:-7px}
 .account-ticket>span{font-size:8px;letter-spacing:.2em;font-weight:700}.account-ticket>strong{font:700 clamp(38px,7vw,55px)/.95 "Space Grotesk";letter-spacing:-.08em}.account-ticket>code{font:600 13px "DM Sans";letter-spacing:.15em;background:#fff8e6;padding:9px 14px;border:1px dashed #9b7932}.account-ticket>small{font-size:9px;max-width:260px;line-height:1.6;color:#514322}.account-ticket-pending{filter:saturate(.7)}
+
+/* 809 account and membership experience */
+.modal-account{width:min(660px,100%);padding:clamp(25px,4vw,42px);background:#fff;box-shadow:0 28px 90px rgba(0,0,0,.2)}
+.modal-account .modal-top{margin-bottom:26px;padding-bottom:19px}
+.modal-account .modal-top h3{font-size:clamp(25px,4vw,32px)}
+.auth-shell{max-width:540px;margin:0 auto}
+.auth-intro{padding:2px 0 4px}
+.auth-intro h4{font:500 clamp(30px,5vw,43px)/1 "Space Grotesk";letter-spacing:-.07em;margin:12px 0 10px}
+.auth-intro>p:last-child{font-size:11px;line-height:1.8;color:#777;max-width:400px;margin:0}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#f1f1ee;margin:25px 0 22px}
+.auth-tabs button{border:0;background:transparent;color:#777;padding:13px 12px;font-size:9px;letter-spacing:.13em;text-transform:uppercase;transition:background .2s,color .2s}
+.auth-tabs button.active{background:#fff;color:#111;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.auth-form{display:grid;gap:16px}
+.auth-fields-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.auth-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.auth-field span{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#666}
+.auth-field input{width:100%;min-width:0;min-height:46px;border:1px solid #d4d4d0;border-radius:0;background:#fff;color:#111;padding:13px 14px;font:400 12px "DM Sans";outline:0;transition:border-color .2s,box-shadow .2s}
+.auth-field input::placeholder{color:#aaa}
+.auth-field input:focus{border-color:#111;box-shadow:0 0 0 2px rgba(17,17,17,.06)}
+.auth-field input:invalid:not(:placeholder-shown){border-color:#b66b5e}
+.auth-footnote{font-size:9px;line-height:1.7;color:#888;margin:-2px 0 0}
+.auth-submit{width:100%;min-height:49px;margin-top:2px;font-size:9px;letter-spacing:.16em}
+.auth-submit:disabled{opacity:.55;cursor:wait;transform:none}
+.auth-message{font-size:10px;line-height:1.7;color:#3d3d38;background:#f3f3f0;padding:12px 14px;margin:15px 0 0}
+.auth-message:empty{display:none}
+.auth-legal{font-size:8px;line-height:1.7;color:#999;margin:15px 0 0}
+.account-member{max-width:540px;margin:0 auto}
+.account-member-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:5px 0 24px;border-bottom:1px solid #e5e5e1}
+.account-member-heading h4{font:500 clamp(26px,4vw,36px)/1.08 "Space Grotesk";letter-spacing:-.06em;margin:12px 0 0;overflow-wrap:anywhere}
+.member-mark{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;background:#111;color:#fff;font:700 15px "Space Grotesk";letter-spacing:-.05em}
+.account-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:21px 0;border-bottom:1px solid #e5e5e1}
+.account-profile-grid>div{min-width:0}
+.account-profile-grid span{display:block;font-size:8px;letter-spacing:.14em;color:#888;margin-bottom:7px}
+.account-profile-grid b{display:block;font-size:11px;font-weight:500;color:#222;overflow-wrap:anywhere}
+.account-orders{padding-top:23px}
+.account-section-heading{margin-bottom:14px}
+.account-section-heading h5{font:500 23px "Space Grotesk";letter-spacing:-.05em;margin:8px 0 0}
+.account-signout{margin-top:23px;min-width:130px}
+@media(max-width:560px){
+ .modal-wrap{padding:10px}
+ .modal-account{padding:22px 18px;max-height:94dvh}
+ .modal-account .modal-top{margin-bottom:22px}
+ .auth-fields-pair,.account-profile-grid{grid-template-columns:1fr;gap:14px}
+ .auth-tabs{margin:21px 0 18px}
+ .auth-form{gap:14px}
+ .account-member-heading h4{font-size:27px}
+}
