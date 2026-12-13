@@ -1,48 +1,63 @@
-# STUDIO / SUPPLY — Reseller Store
+# STUDIO / SUPPLY
 
-A responsive, monochrome storefront starter for a multi-department reseller shop.
+A monochrome, editorial-style reseller storefront for Streetwear, Luxury, Sneakers / Shoes, and a Vintage department marked Coming Soon.
 
-## Current experience
-- Departments: Streetwear, Luxury, Sneakers / Shoes, and Vintage (Coming Soon).
-- Independent department navigation and filter UI.
-- Shopping bag with quantity controls and local browser persistence.
-- Size Finder that compares a customer's measurements against a product-specific chart when one is supplied. It does not invent a size when a chart is missing.
-- Checkout preview only. No payment processing, order submission, or storage of shipping details.
-- Responsive layout, reduced-motion support, and subtle reveal animations.
-- Product inventory starts empty intentionally. No fake listings are shown.
+## What's in the repository
+
+- `index.html` + `style.css`: responsive storefront and visual design.
+- `storefront.js`: category navigation, search, filters, product details, wishlist, recently viewed, shopping bag, Size Finder, newsletter, customer sign-in and order status display.
+- `admin.html` + `admin.js`: product inventory and drop-management dashboard.
+- `config.js`: public Supabase project URL and anon key configuration (currently blank).
+- `supabase-schema.sql`: starter database schema, Row Level Security policies and product image bucket.
+- `.nojekyll`: GitHub Pages configuration.
+
+## Current limitations — read before launch
+
+This repository is a static GitHub Pages site. Until Supabase is configured, the storefront intentionally has no real inventory and local product entries are only stored in the current browser. They will not appear to other visitors or devices.
+
+Checkout is deliberately disabled. No payments are collected and no orders are submitted. Do not advertise the store as accepting orders until a secure server-side checkout and payment verification workflow is implemented.
+
+Customer accounts, shared inventory, synced wishlists, newsletter signups, back-in-stock requests, published drops and order tracking require a configured Supabase project.
+
+## Configure Supabase
+
+1. Create a Supabase project.
+2. Open SQL Editor and run all of `supabase-schema.sql`.
+3. Create your account using the storefront Account window.
+4. In the Supabase SQL Editor, promote your own account to admin by running:
+   `update public.profiles set role = 'admin' where email = 'YOUR_ACCOUNT_EMAIL';`
+5. In Supabase project settings, copy the Project URL and anon/public key.
+6. Put those two public values into `config.js` as `supabaseUrl` and `supabaseAnonKey`.
+7. Never put the `service_role` key or payment secrets in any website file.
+8. Open `admin.html`, sign in, and manage inventory. Upload product images to the public `product-images` bucket or use approved image URLs.
+
+The admin dashboard checks the `profiles.role = 'admin'` value before showing remote inventory controls. Keep the Supabase project owner's account secure.
 
 ## Add inventory
-Edit the `PRODUCTS` array near the bottom of `index.html`. Each product can use this shape:
 
-```js
-{
-  id: "unique-product-id",
-  name: "Product name",
-  brand: "Brand",
-  category: "Streetwear", // Streetwear | Luxury | Sneakers / Shoes
-  type: "Hoodies",
-  color: "Black",
-  sizes: ["S", "M", "L"],
-  defaultSize: "M",
-  price: 85,
-  image: "https://your-image-url",
-  sizeChart: [
-    { size: "S", chest: 96, waist: 0, hips: 0, length: 68 },
-    { size: "M", chest: 102, waist: 0, hips: 0, length: 71 }
-  ]
-}
+Use the admin page at `/admin.html`. Product records include name, brand, department, type, color, sizes, price, optional cost, stock, image URL, description and size chart.
+
+Example size chart JSON (centimeters; values must come from the actual item's measurements):
+
+```json
+[
+  {"size":"S","chest_min":90,"chest_max":96,"waist_min":0,"waist_max":0,"hips_min":0,"hips_max":0},
+  {"size":"M","chest_min":97,"chest_max":103,"waist_min":0,"waist_max":0,"hips_min":0,"hips_max":0}
+]
 ```
 
-For size charts, enter real garment measurements in centimeters. The Size Finder compares the customer's chest measurement for tops or waist measurement for pants. Height and weight are context only and are not used to claim an exact size.
+The Size Finder will not invent a size recommendation when a product-specific chart is missing.
 
-## Publish with GitHub Pages
-1. Open the repository Settings.
-2. Select **Pages** in the left navigation.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Choose branch **main** and folder **/(root)**, then Save.
-5. Wait for the Pages deployment to finish. The public URL will be shown in Settings → Pages.
+## GitHub Pages
 
-This is a static site and does not require a build step. For custom domains or payment processing, configure those separately. Do not collect real customer payments until a secure payment provider and server-side order workflow have been integrated.
+The site uses root-relative files and no build step. In repository Settings → Pages, select Deploy from a branch, branch `main`, folder `/(root)`. The public site is:
 
-## Important
-The current brand name, contact address, imagery and product inventory are placeholders. Replace them with approved brand assets and real business contact details before promoting the store.
+`https://guilberth19.github.io/reseller-store/`
+
+Admin dashboard:
+
+`https://guilberth19.github.io/reseller-store/admin.html`
+
+## Before real selling
+
+Add accurate business contact details, return/shipping policies, real inventory photographs and verified product descriptions. Configure a secure payment provider and server-side order workflow before accepting payments. Test the site on mobile and desktop.
