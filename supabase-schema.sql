@@ -7,6 +7,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   full_name text,
+  phone text,
   role text not null default 'customer' check (role in ('customer','admin')),
   created_at timestamptz not null default now()
 );
@@ -16,14 +17,20 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $$
+as $
 begin
-  insert into public.profiles (id, email, full_name, role)
-  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name',''), 'customer')
+  insert into public.profiles (id, email, full_name, phone, role)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'full_name',''),
+    nullif(new.raw_user_meta_data->>'phone',''),
+    'customer'
+  )
   on conflict (id) do nothing;
   return new;
 end;
-$$;
+$;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
