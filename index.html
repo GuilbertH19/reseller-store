@@ -15,6 +15,22 @@
 @media(max-width:850px){.nav{gap:16px}.nav a,.nav button{font-size:9px}.section{padding:75px 5vw}.hero{min-height:550px}.product-grid{grid-template-columns:repeat(2,1fr)}.tool-strip{padding:60px 5vw;gap:25px}.footer-links{gap:30px}}
 @media(max-width:650px){.header{height:67px;padding:0 5vw}.nav{display:none;position:absolute;top:67px;left:0;right:0;background:var(--paper);padding:22px 5vw 28px;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:15px}.nav.open{display:flex}.menu-toggle{display:block}.header-actions{gap:13px}.hero{min-height:590px}.hero-content{padding:0 6vw 13vw}.hero h1{font-size:clamp(58px,17vw,100px)}.section-head{display:block}.section-note{margin-top:15px}.departments{grid-template-columns:1fr}.department{min-height:330px}.tool-strip{grid-template-columns:1fr}.size-panel{grid-template-columns:1fr}.field.full{grid-column:auto}.footer-top{display:block}.footer-links{margin-top:35px;justify-content:space-between;gap:20px}.footer-bottom{gap:15px;flex-direction:column}.filter-bar{align-items:flex-start;flex-direction:column}.modal{padding:22px}.product-grid{gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Homepage refresh: bright, neutral and unisex launch treatment */
+:root{--paper:#fff}
+body{background:#fff}
+.header{background:rgba(255,255,255,.94)}
+.hero{min-height:610px;background:#fff;color:#111;align-items:center}
+.hero:before{background:#fff;transform:none;animation:none}
+.hero-content{padding:clamp(65px,9vw,125px) 7vw;max-width:1050px}
+.hero .eyebrow{color:#666}
+.hero h1{color:#111;font-size:clamp(58px,10.5vw,132px);max-width:950px;margin:25px 0 22px}
+.hero-coming{display:inline-block;background:#111;color:#fff;padding:14px 20px;font:600 clamp(19px,3vw,32px)/1 "Space Grotesk";letter-spacing:.16em;margin:0 0 25px}
+.hero p{color:#555;max-width:430px}
+.hero .button{background:#111;color:#fff;border-color:#111}
+.hero .button:hover{background:#fff;color:#111}
+@media(max-width:650px){.hero{min-height:570px}.hero-content{padding:85px 6vw}.hero h1{font-size:clamp(54px,15vw,88px)}.hero-coming{font-size:19px;letter-spacing:.12em}}
+
 </style>
 </head>
 <body>
@@ -25,7 +41,7 @@
 <div class="header-actions"><button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu">MENU</button><button class="icon-btn" id="openCart">Bag <span class="bag-count" id="bagCount">0</span></button></div>
 </header>
 <main id="home">
-<section class="hero"><div class="hero-content"><div class="eyebrow">Independent finds · Curated essentials</div><h1>CURATED.<br>NOT CROWDED.</h1><p>A changing selection across streetwear, luxury and footwear. Thoughtfully sourced. Never overdone.</p><a class="button light" href="#departments">Explore departments <span>↗</span></a></div></section>
+<section class="hero"><div class="hero-content"><div class="eyebrow">STUDIO / SUPPLY — MULTI-BRAND STORE</div><h1>GOOD STYLE.<br>NO RULES.</h1><div class="hero-coming" aria-label="Coming soon">COMING SOON</div><p>A new destination for streetwear, luxury, sneakers and individual style. Our first drop is getting ready.</p><a class="button" href="#departments">Explore departments <span>↗</span></a></div></section>
 <section class="section" id="departments"><div class="section-head reveal"><div><div class="kicker">The edit / 001</div><h2>Find your<br>department.</h2></div><p class="section-note">Four directions. One point of view. Explore the collections and discover what belongs in your rotation.</p></div>
 <div class="departments">
 <a class="department street reveal" href="#catalog" data-category="Streetwear"><div><div class="dept-number">01 / EVERYDAY CULTURE</div><h3>Streetwear</h3><span class="dept-link">Explore collection ↗</span></div></a>
