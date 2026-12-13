@@ -13,20 +13,23 @@ A monochrome, editorial-style reseller storefront for Streetwear, Luxury, Sneake
 
 ## 809 welcome email and 10% ticket
 
-The signup form asks for a customer's name, email and password. After the email address is verified and the customer signs in, the storefront calls the \`send-welcome-email\` Supabase Edge Function. The function verifies the signed-in user server-side, issues one unique 10% code per account, and emails a branded 809 HTML welcome message through Resend. It stores the send status and uses an idempotency key so repeated sign-ins do not send a second welcome coupon.
+The storefront account form collects a name, email and password. After the email address is verified and the customer signs in, the storefront calls the authenticated \`send-welcome-email\` Supabase Edge Function. The function verifies the signed-in account server-side, issues one unique 10% coupon per account and sends a branded 809 HTML welcome email through Resend. It stores the delivery timestamp and uses a Resend idempotency key so repeat sign-ins do not send another welcome coupon.
 
-The email is deliberately clean and branded: 809 wordmark, personal greeting, a large gold-ticket block with **10% OFF**, the customer's code, a link to the shop, and the real business postal address in the footer. The offer is intended for any purchase from 809, once per customer. Checkout is still disabled, so the code cannot be redeemed until secure checkout is implemented.
+The email is deliberately organized: 809 wordmark and subject line, personal greeting, a gold ticket with large **10% OFF**, the personal code, a shop link and the real business postal-address footer. The coupon is intended for any 809 purchase, with one use per customer. Since checkout is not active yet, the code is issued but cannot be redeemed until secure checkout is added.
 
-### Activate email delivery
+### Activate account registration and email sending
 
-1. Create a Supabase project and run \`supabase-schema.sql\` in SQL Editor.
-2. Create a Resend account and verify a domain that you own.
-3. Create a Resend API key.
-4. Set Supabase Edge Function secrets: \`RESEND_API_KEY\`, \`EMAIL_FROM\` (for example \`809 <welcome@your-verified-domain.com>\`), \`STOREFRONT_URL\`, and \`BUSINESS_POSTAL_ADDRESS\` (your real business mailing address).
-5. Link the local Supabase project and deploy with \`supabase functions deploy send-welcome-email\`.
-6. Put only the Supabase Project URL and public anon/publishable key in \`config.js\`. Never put a service-role/secret key or Resend API key in any public website file.
+1. Create a Supabase project and run \`supabase-schema.sql\` in its SQL Editor.
+2. In \`config.js\`, fill in the Supabase Project URL and the public anon/publishable key only.
+3. Create a Resend account and verify a sending domain you own.
+4. Create a Resend API key.
+5. From the repository root, link the project: \`supabase link --project-ref YOUR_PROJECT_REF\`.
+6. Set Edge Function secrets in the linked project:
+   \`supabase secrets set RESEND_API_KEY=YOUR_RESEND_KEY EMAIL_FROM="809 <welcome@your-verified-domain.com>" STOREFRONT_URL="https://guilberth19.github.io/reseller-store/" BUSINESS_POSTAL_ADDRESS="YOUR_REAL_BUSINESS_POSTAL_ADDRESS"\`
+7. Deploy the function: \`supabase functions deploy send-welcome-email\`.
+8. Test with a new account, verify its email address, then sign in. The welcome coupon email is sent after verification.
 
-Supabase supplies its service-side credentials to Edge Functions. The function requires a verified email and a valid signed-in user token before it can send. The sender address must belong to a domain verified with Resend. See the Resend and Supabase documentation links in the project notes before deployment.
+Supabase provides server-side credentials to Edge Functions. The function reads the service key only on the server. Never put a service-role/secret key, Resend API key or other private secret in \`config.js\`, HTML, JavaScript or GitHub Pages. The \`EMAIL_FROM\` address must use the domain verified in Resend. The real postal address must be supplied before sending; it is deliberately not invented or hard-coded.
 
 ## Current limitations — read before launch
 
