@@ -1,4 +1,4 @@
--- STUDIO / SUPPLY — Supabase starter schema
+-- 809 — Supabase starter schema
 -- Run this once in Supabase SQL Editor. Never expose a service_role key in frontend files.
 
 create extension if not exists pgcrypto;
@@ -198,3 +198,24 @@ create policy "Product images admin delete" on storage.objects for delete to aut
 
 -- After you create your own account, promote only that account in the SQL editor:
 -- update public.profiles set role = 'admin' where email = 'YOUR_ACCOUNT_EMAIL';
+
+
+-- 809 welcome discount: one unique 10% code per verified account.
+create table if not exists public.welcome_coupons (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  coupon_code text not null unique,
+  discount_percent smallint not null default 10 check (discount_percent = 10),
+  created_at timestamptz not null default now(),
+  email_sent_at timestamptz,
+  resend_email_id text,
+  redeemed_at timestamptz
+);
+alter table public.welcome_coupons enable row level security;
+drop policy if exists "Welcome coupon owner read" on public.welcome_coupons;
+create policy "Welcome coupon owner read" on public.welcome_coupons
+  for select to authenticated using (user_id = auth.uid());
+drop policy if exists "Welcome coupon admin read" on public.welcome_coupons;
+create policy "Welcome coupon admin read" on public.welcome_coupons
+  for select to authenticated using (public.is_admin());
+-- No public write policies: only the server-side Edge Function can issue coupons.
