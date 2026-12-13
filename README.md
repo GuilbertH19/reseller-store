@@ -42,8 +42,8 @@ Customer accounts, shared inventory, synced wishlists, newsletter signups, back-
 ## Configure Supabase
 
 1. Create a Supabase project.
-2. Open SQL Editor and run all of `supabase-schema.sql`.
-3. Run `supabase-add-customer-phone.sql` once to store the phone number collected during customer registration.
+2. Open SQL Editor and run all of `supabase-schema.sql` (this includes explicit Data API grants and RLS policies).
+3. For an already-created project, run `supabase-api-grants.sql` once to grant the storefront its required Data API access. Run `supabase-add-customer-phone.sql` once to store the phone number collected during registration.
 3. Create your account using the storefront Account window.
 5. In the Supabase SQL Editor, promote your own account to admin by running:
    `update public.profiles set role = 'admin' where email = 'YOUR_ACCOUNT_EMAIL';`
