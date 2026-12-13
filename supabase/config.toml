@@ -1,0 +1,4 @@
+project_id = "809-reseller-store"
+
+[functions.send-welcome-email]
+verify_jwt = true
