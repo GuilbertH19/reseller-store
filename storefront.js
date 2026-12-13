@@ -62,7 +62,7 @@ function openProduct(id){
  $("productDetails").innerHTML=html;
  $("productDetails").querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{$("productDetails").querySelectorAll("[data-size]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedSize=b.dataset.size});
  $("detailAdd").onclick=()=>{if(sizes.length&&!selectedSize){toast("Choose a size first.");return}addToCart(p,selectedSize||"One size");modalClose("productModal")};
- $("detailSizeGuide").onclick=()=>{modalClose("productModal");$("sizeProduct").value=String(p.id);$("sizeCategory").value=p.type||"T-Shirts";modalOpen("sizeModal")};
+ const sizeGuide=$("detailSizeGuide");if(sizeGuide)sizeGuide.onclick=()=>{modalClose("productModal");$("sizeProduct").value=String(p.id);$("sizeCategory").value=p.type||"T-Shirts";modalOpen("sizeModal")};
  if(sold)$("notifyStock").onclick=()=>notifyStock(p,selectedSize||"Any size");
  modalOpen("productModal");
 }
