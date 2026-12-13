@@ -45,12 +45,10 @@ Customer accounts, shared inventory, synced wishlists, newsletter signups, back-
 2. Open SQL Editor and run all of `supabase-schema.sql`.
 3. Run `supabase-add-customer-phone.sql` once to store the phone number collected during customer registration.
 3. Create your account using the storefront Account window.
-4. In the Supabase SQL Editor, promote your own account to admin by running:
+5. In the Supabase SQL Editor, promote your own account to admin by running:
    `update public.profiles set role = 'admin' where email = 'YOUR_ACCOUNT_EMAIL';`
-5. In Supabase project settings, copy the Project URL and anon/public key.
-6. Put those two public values into `config.js` as `supabaseUrl` and `supabaseAnonKey`.
-7. Never put the `service_role` key or payment secrets in any website file.
-8. Open `admin.html`, sign in, and manage inventory. Upload product images to the public `product-images` bucket or use approved image URLs.
+6. The public Project URL and publishable key are already configured in `config.js`. Never put secret or service-role keys in this file.
+7. Open `admin.html`, sign in, and manage inventory. Upload product images to the public `product-images` bucket or use approved image URLs.
 
 The admin dashboard checks the `profiles.role = 'admin'` value before showing remote inventory controls. Keep the Supabase project owner's account secure.
 
