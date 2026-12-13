@@ -226,3 +226,35 @@ drop policy if exists "Welcome coupon admin read" on public.welcome_coupons;
 create policy "Welcome coupon admin read" on public.welcome_coupons
   for select to authenticated using (public.is_admin());
 -- No public write policies: only the server-side Edge Function can issue coupons.
+
+-- Data API privileges. GRANT controls API reachability; RLS policies above still control rows/actions.
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select on table public.products to anon;
+grant select, insert, update, delete on table public.products to authenticated, service_role;
+
+grant select on table public.drops to anon;
+grant select, insert, update, delete on table public.drops to authenticated, service_role;
+
+grant insert on table public.newsletter_signups to anon, authenticated;
+grant select, delete on table public.newsletter_signups to authenticated;
+grant select, insert, update, delete on table public.newsletter_signups to service_role;
+
+grant insert on table public.back_in_stock_requests to anon, authenticated;
+grant select on table public.back_in_stock_requests to authenticated;
+grant select, insert, update, delete on table public.back_in_stock_requests to service_role;
+
+grant select on table public.profiles to authenticated;
+grant select, insert, update, delete on table public.profiles to service_role;
+grant execute on function public.is_admin() to authenticated;
+
+grant select, insert, update, delete on table public.wishlists to authenticated, service_role;
+
+grant select on table public.orders to authenticated;
+grant select, insert, update, delete on table public.orders to service_role;
+
+grant select on table public.order_items to authenticated;
+grant select, insert, update, delete on table public.order_items to service_role;
+
+grant select on table public.welcome_coupons to authenticated;
+grant select, insert, update, delete on table public.welcome_coupons to service_role;
