@@ -1,4 +1,4 @@
-# STUDIO / SUPPLY
+# 809
 
 A monochrome, editorial-style reseller storefront for Streetwear, Luxury, Sneakers / Shoes, and a Vintage department marked Coming Soon.
 
@@ -10,6 +10,23 @@ A monochrome, editorial-style reseller storefront for Streetwear, Luxury, Sneake
 - `config.js`: public Supabase project URL and anon key configuration (currently blank).
 - `supabase-schema.sql`: starter database schema, Row Level Security policies and product image bucket.
 - `.nojekyll`: GitHub Pages configuration.
+
+## 809 welcome email and 10% ticket
+
+The signup form asks for a customer's name, email and password. After the email address is verified and the customer signs in, the storefront calls the \`send-welcome-email\` Supabase Edge Function. The function verifies the signed-in user server-side, issues one unique 10% code per account, and emails a branded 809 HTML welcome message through Resend. It stores the send status and uses an idempotency key so repeated sign-ins do not send a second welcome coupon.
+
+The email is deliberately clean and branded: 809 wordmark, personal greeting, a large gold-ticket block with **10% OFF**, the customer's code, a link to the shop, and the real business postal address in the footer. The offer is intended for any purchase from 809, once per customer. Checkout is still disabled, so the code cannot be redeemed until secure checkout is implemented.
+
+### Activate email delivery
+
+1. Create a Supabase project and run \`supabase-schema.sql\` in SQL Editor.
+2. Create a Resend account and verify a domain that you own.
+3. Create a Resend API key.
+4. Set Supabase Edge Function secrets: \`RESEND_API_KEY\`, \`EMAIL_FROM\` (for example \`809 <welcome@your-verified-domain.com>\`), \`STOREFRONT_URL\`, and \`BUSINESS_POSTAL_ADDRESS\` (your real business mailing address).
+5. Link the local Supabase project and deploy with \`supabase functions deploy send-welcome-email\`.
+6. Put only the Supabase Project URL and public anon/publishable key in \`config.js\`. Never put a service-role/secret key or Resend API key in any public website file.
+
+Supabase supplies its service-side credentials to Edge Functions. The function requires a verified email and a valid signed-in user token before it can send. The sender address must belong to a domain verified with Resend. See the Resend and Supabase documentation links in the project notes before deployment.
 
 ## Current limitations — read before launch
 
