@@ -14,7 +14,7 @@ function panelClose(){document.querySelectorAll(".side-panel.open").forEach(x=>x
 async function connect(){
  const c=window.STORE_CONFIG||{};
  if(!c.supabaseUrl||!c.supabaseAnonKey)return;
- try{const m=await import("https://esm.sh/@supabase/supabase-js@2");supabase=m.createClient(c.supabaseUrl,c.supabaseAnonKey);const s=await supabase.auth.getSession();currentUser=s.data.session?.user||null;supabase.auth.onAuthStateChange((_e,session)=>{currentUser=session?.user||null;renderAccount()});}
+ try{const m=await import("https://esm.sh/@supabase/supabase-js@2");supabase=m.createClient(c.supabaseUrl,c.supabaseAnonKey);const s=await supabase.auth.getSession();currentUser=s.data.session?.user||null;supabase.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;if(event==="SIGNED_IN"&&currentUser)sendWelcomeEmail(currentUser).catch(err=>console.warn("809 welcome email:",err));renderAccount()});}
  catch(e){console.error(e);toast("Online services unavailable.")}
 }
 function productPrice(p){return money(p.price)}
@@ -30,7 +30,7 @@ function filteredProducts(){
 }
 function cardHtml(p){
  const saved=wishlist.includes(String(p.id));
- return '<article class="product-card"><div class="product-image" data-product="'+esc(p.id)+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="product-placeholder">PRODUCT IMAGE</div>')+'<span class="product-tag">'+esc(p.category||"NEW")+'</span><button class="save-heart '+(saved?"saved":"")+'" data-wish="'+esc(p.id)+'" aria-label="Save item">'+(saved?"♥":"♡")+'</button></div><div class="product-meta"><span class="product-brand">'+esc(p.brand||p.category||"STUDIO / SUPPLY")+'</span><h3 class="product-name">'+esc(p.name)+'</h3><span class="product-price">'+productPrice(p)+'</span><div class="product-actions"><button data-view="'+esc(p.id)+'">View details</button><button class="secondary" data-add="'+esc(p.id)+'">Quick add +</button></div></div></article>';
+ return '<article class="product-card"><div class="product-image" data-product="'+esc(p.id)+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="product-placeholder">PRODUCT IMAGE</div>')+'<span class="product-tag">'+esc(p.category||"NEW")+'</span><button class="save-heart '+(saved?"saved":"")+'" data-wish="'+esc(p.id)+'" aria-label="Save item">'+(saved?"♥":"♡")+'</button></div><div class="product-meta"><span class="product-brand">'+esc(p.brand||p.category||"809")+'</span><h3 class="product-name">'+esc(p.name)+'</h3><span class="product-price">'+productPrice(p)+'</span><div class="product-actions"><button data-view="'+esc(p.id)+'">View details</button><button class="secondary" data-add="'+esc(p.id)+'">Quick add +</button></div></div></article>';
 }
 function renderProducts(){
  const list=filteredProducts();
@@ -103,14 +103,49 @@ async function notifyStock(p,size){
  const r=await supabase.from("back_in_stock_requests").insert({product_id:p.id,email:email.trim().toLowerCase(),size:size});
  toast(r.error?"Could not save your request.":"Request saved for this item.");
 }
+async function sendWelcomeEmail(user){
+ if(!supabase||!user?.id||!user.email_confirmed_at)return {status:"confirmation_required"};
+ const {data,error}=await supabase.functions.invoke("send-welcome-email",{body:{user_id:user.id}});
+ if(error)throw error;
+ if(data?.status==="email_sent")toast("Your 809 welcome ticket is on its way.");
+ return data;
+}
 function showAuth(mode){
- $("accountContent").innerHTML='<div class="auth-tabs"><button data-auth="signin" class="'+(mode==="signin"?"active":"")+'">Sign in</button><button data-auth="signup" class="'+(mode==="signup"?"active":"")+'">Create account</button></div><form id="authForm" class="form-grid"><label class="full">Email<input id="authEmail" type="email" required autocomplete="email"></label><label class="full">Password<input id="authPassword" type="password" minlength="8" required autocomplete="'+(mode==="signin"?"current-password":"new-password")+'"></label><button class="button button-dark full" type="submit">'+(mode==="signin"?"Sign in":"Create account")+'</button></form><p class="search-hint" id="authMessage"></p>';
+ const signup=mode==="signup";
+ $("accountContent").innerHTML='<div class="auth-tabs"><button data-auth="signin" class="'+(mode==="signin"?"active":"")+'">Sign in</button><button data-auth="signup" class="'+(signup?"active":"")+'">Create account</button></div><form id="authForm" class="form-grid">'+(signup?'<label class="full">Full name<input id="authName" maxlength="80" required autocomplete="name" placeholder="Your name"></label>':'')+'<label class="full">Email<input id="authEmail" type="email" required autocomplete="email"></label><label class="full">Password<input id="authPassword" type="password" minlength="8" required autocomplete="'+(signup?"new-password":"current-password")+'"></label><button class="button button-dark full" type="submit">'+(signup?"Create account":"Sign in")+'</button></form><p class="search-hint" id="authMessage"></p>';
  $("accountContent").querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>showAuth(b.dataset.auth));
- $("authForm").onsubmit=async e=>{e.preventDefault();if(!supabase){$("authMessage").textContent="Online accounts aren’t connected. Add Supabase credentials and run the database setup first.";return}
- const email=$("authEmail").value,password=$("authPassword").value;
- const r=mode==="signin"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});
- $("authMessage").textContent=r.error?r.error.message:(mode==="signup"?"Account created. Check your email if confirmation is enabled.":"Signed in.");
- if(!r.error&&mode==="signin"){currentUser=r.data.user;renderAccount();}
+ $("authForm").onsubmit=async e=>{
+  e.preventDefault();
+  if(!supabase){$("authMessage").textContent="Online registration is not connected yet. The database and email service need to be configured first.";return}
+  const email=$("authEmail").value.trim().toLowerCase(),password=$("authPassword").value;
+  let r;
+  if(signup){
+   const fullName=$("authName").value.trim();
+   r=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}});
+   if(r.error){$("authMessage").textContent=r.error.message;return}
+   currentUser=r.data.user||null;
+   if(r.data.session&&currentUser){
+    $("authMessage").textContent="Account created. Preparing your 809 welcome ticket…";
+    try{
+     const welcome=await sendWelcomeEmail(currentUser);
+     $("authMessage").textContent=welcome?.status==="email_sent"?"Welcome to 809. Your 10% OFF ticket has been sent to "+email+".":"Account created. Verify your email; your 809 ticket will arrive after verification.";
+    }catch(err){
+     console.error(err);
+     $("authMessage").textContent="Your account was created, but welcome email delivery is not configured yet. Sign in again after setup.";
+    }
+   }else{
+    $("authMessage").textContent="Account created. Check your inbox to verify your email. Once you confirm and sign in, we’ll send your 809 welcome ticket.";
+   }
+  }else{
+   r=await supabase.auth.signInWithPassword({email,password});
+   if(r.error){$("authMessage").textContent=r.error.message;return}
+   currentUser=r.data.user||null;
+   try{
+    const welcome=await sendWelcomeEmail(currentUser);
+    $("authMessage").textContent=welcome?.status==="email_sent"?"Signed in. Your 809 welcome ticket was sent.":"Signed in successfully.";
+   }catch(err){console.error(err);$("authMessage").textContent="Signed in, but welcome email delivery is not configured yet.";}
+   renderAccount();
+  }
  };
 }
 async function renderAccount(){
@@ -118,7 +153,10 @@ async function renderAccount(){
  if(!currentUser){showAuth("signin");return}
  const r=await supabase.from("orders").select("order_number,amount,status,tracking_number,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  const list=r.data||[];
- $("accountContent").innerHTML='<p class="eyebrow">SIGNED IN</p><h3 style="font:500 22px Space Grotesk">'+esc(currentUser.email)+'</h3><h4 style="font:500 18px Space Grotesk">Your orders</h4>'+(list.length?list.map(o=>'<div class="saved-row"><div><b>'+esc(o.order_number||"Order")+'</b><small>'+esc(o.status||"Processing")+' · '+new Date(o.created_at).toLocaleDateString()+'</small><small>'+esc(o.tracking_number||"Tracking not assigned")+'</small></div><strong>'+money(o.amount)+'</strong></div>').join(""):'<p class="search-hint">No orders yet.</p>')+'<button class="button button-outline" id="signOut">Sign out</button>';
+ const couponRes=await supabase.from("welcome_coupons").select("coupon_code,discount_percent,email_sent_at").eq("user_id",currentUser.id).maybeSingle();
+ const coupon=couponRes.data;
+ const ticket=coupon?'<div class="account-ticket"><span>YOUR 809 WELCOME GIFT</span><strong>'+Number(coupon.discount_percent)+'% OFF</strong><code>'+esc(coupon.coupon_code)+'</code><small>Keep this personal code for checkout when the store opens.</small></div>':'<div class="account-ticket account-ticket-pending"><span>809 WELCOME GIFT</span><strong>10% OFF</strong><small>Confirm your email and sign in to receive your personal ticket.</small></div>';
+ $("accountContent").innerHTML='<p class="eyebrow">SIGNED IN</p><h3 style="font:500 22px Space Grotesk">'+esc(currentUser.user_metadata?.full_name||currentUser.email)+'</h3>'+ticket+'<h4 style="font:500 18px Space Grotesk">Your orders</h4>'+(list.length?list.map(o=>'<div class="saved-row"><div><b>'+esc(o.order_number||"Order")+'</b><small>'+esc(o.status||"Processing")+' · '+new Date(o.created_at).toLocaleDateString()+'</small><small>'+esc(o.tracking_number||"Tracking not assigned")+'</small></div><strong>'+money(o.amount)+'</strong></div>').join(""):'<p class="search-hint">No orders yet.</p>')+'<button class="button button-outline" id="signOut">Sign out</button>';
  $("signOut").onclick=async()=>{await supabase.auth.signOut();currentUser=null;renderAccount()};
 }
 async function renderOrders(){
