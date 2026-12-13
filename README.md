@@ -7,7 +7,7 @@ A monochrome, editorial-style reseller storefront for Streetwear, Luxury, Sneake
 - `index.html` + `style.css`: responsive storefront and visual design.
 - `storefront.js`: category navigation, search, filters, product details, wishlist, recently viewed, shopping bag, Size Finder, newsletter, customer sign-in and order status display.
 - `admin.html` + `admin.js`: product inventory and drop-management dashboard.
-- `config.js`: public Supabase project URL and anon key configuration (currently blank).
+- `config.js`: public Supabase project URL and publishable key configuration. Keep all secret keys server-side.
 - `supabase-schema.sql`: starter database schema, Row Level Security policies and product image bucket.
 - `.nojekyll`: GitHub Pages configuration.
 
@@ -43,6 +43,7 @@ Customer accounts, shared inventory, synced wishlists, newsletter signups, back-
 
 1. Create a Supabase project.
 2. Open SQL Editor and run all of `supabase-schema.sql`.
+3. Run `supabase-add-customer-phone.sql` once to store the phone number collected during customer registration.
 3. Create your account using the storefront Account window.
 4. In the Supabase SQL Editor, promote your own account to admin by running:
    `update public.profiles set role = 'admin' where email = 'YOUR_ACCOUNT_EMAIL';`
