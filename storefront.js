@@ -149,7 +149,7 @@ function showAuth(mode){
  };
 }
 async function renderAccount(){
- if(!supabase){$("accountContent").innerHTML='<div class="empty-panel"><h4>Account features are being connected.</h4><p>Secure customer accounts, synced favourites and order history need the store database. Your favourites are saved in this browser for now.</p></div>';return}
+ if(!supabase){$("accountContent").innerHTML='<div class="empty-panel"><p class="eyebrow">809 ACCOUNT ACCESS</p><h4>Registration is not live yet.</h4><p>809 is not connected to its customer database, so accounts cannot be created and welcome emails cannot be sent yet. No password or email has been collected here.</p><p><b>Still needed:</b> Supabase project URL and public anon key, the database setup, and the deployed welcome-email function with verified Resend sender settings.</p><a class="button button-dark" href="https://github.com/GuilbertH19/reseller-store#activate-account-registration-and-email-sending" target="_blank" rel="noopener">View connection steps ↗</a></div>';return}
  if(!currentUser){showAuth("signin");return}
  const r=await supabase.from("orders").select("order_number,amount,status,tracking_number,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  const list=r.data||[];
