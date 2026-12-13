@@ -52,6 +52,12 @@ Customer accounts, shared inventory, synced wishlists, newsletter signups, back-
 
 The admin dashboard checks the `profiles.role = 'admin'` value before showing remote inventory controls. Keep the Supabase project owner's account secure.
 
+## Demo sneakers
+
+For a test collection, open `demo-sneakers-seed.sql` in GitHub, copy the full file into Supabase → SQL Editor → New Query, then run it. It inserts four clearly labeled demo shoe listings with images, details, US men's sizes 7–12 and six demo units per product. The script uses fixed IDs and `ON CONFLICT` so re-running it updates those same four sample rows rather than duplicating them.
+
+These are not real inventory. Replace the demo prices, costs, sizes and stock with verified information before making any product available for sale.
+
 ## Add inventory
 
 Use the admin page at `/admin.html`. Product records include name, brand, department, type, color, sizes, price, optional cost, stock, image URL, description and size chart.
