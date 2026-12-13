@@ -152,7 +152,7 @@ function showAuth(mode){
    try{
     const r=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,first_name:firstName,last_name:lastName,phone}}});
     if(r.error){message.textContent=r.error.message;return}
-    currentUser=r.data.user||null;
+    currentUser=r.data.session?(r.data.user||null):null;
     if(r.data.session&&currentUser){
      toast("Your 809 account is ready.");
      await renderAccount();
